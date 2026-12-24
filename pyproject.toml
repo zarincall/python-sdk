@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zarincall"
+version = "1.0.0"
+description = "SDK رسمی Python زرین کال: پیام صوتی، تماس تعاملی و هوشمند و ارسال کد تایید تلفنی (OTP)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "ZarinCall", email = "info@zarincall.ir" }]
+keywords = ["zarincall", "otp", "voice", "call", "text-to-speech"]
+dependencies = ["requests>=2.34"]
+
+[project.urls]
+Homepage = "https://www.zarincall.ir"
+Repository = "https://github.com/zarincall/python-sdk"
+
+[tool.setuptools]
+packages = ["zarincall", "zarincall.services"]

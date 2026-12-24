@@ -1,0 +1,1183 @@
+<div dir="rtl">
+
+# زرین کال – SDK رسمی Python
+
+## ۱. معرفی زرین کال
+
+**زرین کال** پلتفرم تخصصی **پیام صوتی، تماس تعاملی و هوشمند و ارسال کد تایید تلفنی (OTP)** برای کسب‌وکارهاست و همه‌ی این سرویس‌ها را از طریق **یک وب‌سرویس RESTful** در اختیار نرم‌افزار شما می‌گذارد.
+
+### ویژگی‌های کلیدی
+
+- **کد تایید تلفنی (OTP)** روی موبایل و تلفن ثابت
+- **کد تایید با پیش‌اعلان صوتی (OTP2)** برای پخش نام برند یا نکات امنیتی پیش از کد
+- **پیام صوتی تکی و گروهی** برای اطلاع‌رسانی و کمپین‌های تلفنی
+- **تماس تعاملی** با شماره‌گیری مخاطب و پاسخ پیامکی
+- **تماس هوشمند**؛ تبدیل متن به صوت با هوش مصنوعی و برقراری تماس
+- **شروع رایگان با ۱۰۰ تماس هدیه** از پنل https://my.zarincall.ir
+- **کلید به تعداد نامحدود** و امکان **محدودیت IP برای هر کلید**
+- احراز هویت استاندارد **Bearer Token** و ورودی و خروجی **JSON**
+- **نمونه‌کد آماده برای زبان‌های برنامه‌نویسی** در https://ws.zarincall.ir/code
+- **محیط تست و مدل‌های JSON** در https://ws.zarincall.ir/test و **OpenAPI** در https://ws.zarincall.ir/json
+- **مستندات Postman** در https://documenter.getpostman.com/view/15680541/TzRPjUYw
+- **۱۱ سال سابقه**، **بیش از ۱۲٬۰۰۰ کسب‌وکار** و **پایداری ۹۹.۹٪**
+
+## ۲. ثبت‌نام و دریافت کلید
+
+1. **ثبت‌نام**: در پنل https://my.zarincall.ir حساب کاربری رایگان بسازید. حساب جدید **۱۰۰ تماس هدیه** دارد.
+2. **ساخت کلید**: وارد پنل https://my.zarincall.ir شوید و از منوی **وب سرویس ← کلیدها** کلید بسازید. تعداد کلیدها **نامحدود** است و برای هر کلید می‌توانید **محدودیت IP** تعیین کنید.
+3. **قرار دادن کلید در SDK**: کلید را کپی کنید و در متغیر محیطی `ZARINCALL_TOKEN` (یا `TOKEN` در `config.py`) قرار دهید، سپس به بخش ۳ «شروع سریع» بروید. مانده‌ی اعتبار در همان پنل https://my.zarincall.ir و با سرویس `User/GetPulse` دیده می‌شود.
+
+> برای هر نرم‌افزار یک کلید مجزا بسازید و پس از تحویل پروژه کلید را حذف کنید.
+
+## ۳. شروع سریع
+
+پیش‌نیاز: Python 3.10 یا بالاتر، و کلیدی که در https://my.zarincall.ir ساخته‌اید.
+
+دریافت پروژه و نصب:
+
+<div dir="ltr">
+
+```bash
+git clone https://github.com/zarincall/python-sdk.git
+cd python-sdk
+pip install .
+```
+
+</div>
+
+تنظیم کلید در Linux و macOS:
+
+<div dir="ltr">
+
+```bash
+export ZARINCALL_TOKEN="YOUR_API_TOKEN"
+```
+
+</div>
+
+تنظیم کلید در Windows (PowerShell):
+
+<div dir="ltr">
+
+```powershell
+$env:ZARINCALL_TOKEN = "YOUR_API_TOKEN"
+```
+
+</div>
+
+سه تنظیم `TOKEN`، `TIMEOUT` و `SSL_VERIFY` کنار هم در فایل `zarincall/config.py` قرار دارند و `timeout` علاوه بر آن در هر فراخوانی قابل تغییر است. اگر این فایل را ویرایش می‌کنید، پیش از `pip install .` این کار را انجام دهید یا پس از ویرایش دوباره نصب کنید.
+
+### نمونه کد شروع سریع
+
+شماره‌ی خودتان را به‌جای شماره‌ی نمونه بنویسید. این کد یک تماس واقعی برقرار می‌کند.
+
+<div dir="ltr">
+
+```python
+from zarincall import message_send_otp
+
+result = message_send_otp("482913", "09120000000")
+
+if result["success"]:
+    print("شناسه‌ی پیام:", result["data"]["MsgID"])
+else:
+    print("ارسال انجام نشد:", result["message"])
+```
+
+</div>
+
+### احراز هویت
+
+احراز هویت با استاندارد **Bearer Token** انجام می‌شود.
+
+- کلید را در پنل https://my.zarincall.ir از منوی **وب سرویس ← کلیدها** بسازید؛ تعداد کلیدها نامحدود است.
+- فقط متغیر محیطی `ZARINCALL_TOKEN` (یا `config.TOKEN`) را تنظیم کنید. SDK آن را به‌صورت خودکار در هدر `Authorization: Bearer {token}` همه‌ی درخواست‌ها قرار می‌دهد و هیچ تابعی پارامتر توکن ندارد.
+- کلید نامعتبر یا تنظیم‌نشده با `success = False` و `code = 403` برمی‌گردد (بخش ۹).
+- محدودیت IP هر کلید از همان پنل قابل تنظیم است.
+- توکن را فقط سمت سرور نگه‌داری کنید.
+
+### مهلت پاسخ (timeout)
+
+تنظیم `config.TIMEOUT` مهلت سراسری سرویس‌های سبک به ثانیه است و مقدار پیش‌فرض آن ۳۰ است. هر سرویس ثابت `TIMEOUT` مخصوص خودش را دارد و این مقدار برای سرویس‌های حجیم ۱۲۰ ثانیه است. مهلت در هر فراخوانی با آرگومان `timeout` قابل تغییر است:
+
+<div dir="ltr">
+
+```python
+result = message_send_otp("482913", "09120000000", timeout=10)
+```
+
+</div>
+
+اگر مهلت تمام شود، خروجی همان dict استاندارد با `success = False` و متن خطا در `message` است و هیچ استثنایی پرتاب نمی‌شود.
+
+### اعتبارسنجی SSL
+
+تنظیم `config.SSL_VERIFY` به‌صورت پیش‌فرض `True` است و گواهی سرور `ws.zarincall.ir` را از طریق `verify` در `requests` بررسی می‌کند. این تنظیم سراسری است، برای همه‌ی توابع یکسان اعمال می‌شود و در هر فراخوانی قابل تغییر نیست.
+
+اگر محیط داخلی شما خطای گواهی می‌دهد، راه‌حل درست به‌روزرسانی `certifi` است:
+
+<div dir="ltr">
+
+```bash
+pip install --upgrade certifi
+```
+
+</div>
+
+فقط در صورت ضرورت و **فقط به‌صورت موقت** مقدار آن را `False` کنید.
+
+> **هشدار:** خاموش کردن `SSL_VERIFY` امنیت ارتباط را از بین می‌برد.
+
+## ۴. قرارداد خروجی
+
+همه‌ی توابع سرویس همیشه یک `dict` با همین چهار کلید برمی‌گردانند:
+
+| کلید | نوع | توضیح |
+|---|---|---|
+| `success` | `bool` | فقط در صورت موفق بودن درخواست `True` است |
+| `code` | `int` | کد نتیجه‌ی سرویس |
+| `message` | `str` یا `None` | پیام سرویس؛ در حالت خطا همیشه مقدار دارد |
+| `data` | `dict` یا `None` | فیلدهای نتیجه‌ی سرویس؛ در حالت خطا و در سرویس‌های بدون نتیجه `None` است |
+
+> همیشه اول `success` را بررسی کنید، سپس در صورت `None` نبودن `data`، مقدار آن را بخوانید.
+
+الگوی استاندارد مدیریت خطا:
+
+<div dir="ltr">
+
+```python
+from zarincall import user_get_pulse
+
+result = user_get_pulse()
+
+if not result["success"]:
+    print(f"خطا: {result['message']} (code: {result['code']})")
+elif result["data"] is not None:
+    print("مانده‌ی اعتبار:", result["data"]["Pulse"])
+```
+
+</div>
+
+هیچ تابع سرویسی استثنا پرتاب نمی‌کند و به `try/except` نیاز ندارید. در خطای شبکه، پاسخ غیر ۲۰۰ و پاسخ غیرقابل تبدیل نیز همین dict برمی‌گردد؛ اگر استثنایی رخ داده باشد، متن آن در `message` است.
+
+## ۵. فهرست کامل وب‌سرویس‌ها
+
+| سرویس | نام فارسی | شرح مختصر | پیاده‌سازی |
+|---|---|---|---|
+| `Connection/New` | ایجاد نشست | ایجاد توکن موقت برای اتصال سامانه‌ی شما به زرین کال | [connection_new.py](zarincall/services/connection_new.py) |
+| `Connection/Confirm` | تایید نشست | تایید توکن موقت با کد پیامک‌شده و دریافت شناسه‌ی نشست | [connection_confirm.py](zarincall/services/connection_confirm.py) |
+| `Connection/IsValid` | بررسی اعتبار نشست | بررسی معتبر بودن یک نشست | [connection_is_valid.py](zarincall/services/connection_is_valid.py) |
+| `Connection/Terminate` | پایان نشست | خاتمه دادن به یک نشست | [connection_terminate.py](zarincall/services/connection_terminate.py) |
+| `Message/Send` | ارسال پیام صوتی | ارسال پیام صوتی به یک یا چند گیرنده | [message_send.py](zarincall/services/message_send.py) |
+| `Message/SendIVC` | ارسال پیام صوتی تعاملی | تماس تعاملی با دریافت عدد از مخاطب و ارسال پیامک | [message_send_ivc.py](zarincall/services/message_send_ivc.py) |
+| `Message/SendSmart` | ارسال پیام صوتی هوشمند | تبدیل متن اختصاصی هر گیرنده به صوت و برقراری تماس | [message_send_smart.py](zarincall/services/message_send_smart.py) |
+| `Message/SendOTP` | ارسال کد تایید تلفنی (OTP) | خواندن کد تایید برای گیرنده با تماس تلفنی | [message_send_otp.py](zarincall/services/message_send_otp.py) |
+| `Message/SendOTP2` | ارسال کد تایید با پیش‌اعلان (OTP2) | پخش پیام صوتی دلخواه پیش از خواندن کد تایید | [message_send_otp2.py](zarincall/services/message_send_otp2.py) |
+| `Message/Delete` | حذف پیام صوتی | حذف یک پیام ارسالی | [message_delete.py](zarincall/services/message_delete.py) |
+| `Message/Get` | دریافت اطلاعات پیام صوتی | وضعیت ارسال و تعداد موفق و ناموفق یک پیام | [message_get.py](zarincall/services/message_get.py) |
+| `User/GetPulse` | دریافت مانده‌ی اعتبار | مانده‌ی اعتبار حساب بر حسب پالس | [user_get_pulse.py](zarincall/services/user_get_pulse.py) |
+| `User/TransferPulse` | انتقال اعتبار به کاربر | انتقال پالس از حساب کسب‌وکار به کاربر زیرمجموعه | [user_transfer_pulse.py](zarincall/services/user_transfer_pulse.py) |
+| `User/SignUp` | ثبت‌نام کاربر | ثبت‌نام کاربر زیرمجموعه‌ی کسب‌وکار | [user_sign_up.py](zarincall/services/user_sign_up.py) |
+| `Voice/UploadBase64` | بارگذاری فایل صوتی | بارگذاری فایل صوتی با محتوای Base64 | [voice_upload_base64.py](zarincall/services/voice_upload_base64.py) |
+| `Voice/Get` | دریافت مشخصات فایل صوتی | مشخصات یک فایل صوتی ذخیره‌شده | [voice_get.py](zarincall/services/voice_get.py) |
+| `Voice/Delete` | حذف فایل صوتی | حذف یک فایل صوتی ذخیره‌شده | [voice_delete.py](zarincall/services/voice_delete.py) |
+| `Voice/List` | فهرست فایل‌های صوتی | فهرست صفحه‌بندی‌شده‌ی فایل‌های صوتی حساب | [voice_list.py](zarincall/services/voice_list.py) |
+| `Voice/Download` | دریافت محتوای فایل صوتی | دریافت نام و محتوای Base64 فایل صوتی | [voice_download.py](zarincall/services/voice_download.py) |
+| `Voice/TextToVoice` | تبدیل متن به فایل صوتی | ساخت فایل صوتی از متن با گوینده‌ی آقا یا خانم | [voice_text_to_voice.py](zarincall/services/voice_text_to_voice.py) |
+
+## ۶. راهنمای هر سرویس
+
+### ایجاد نشست
+
+`Connection/New` — `connection_new()`
+
+ایجاد توکن موقت برای اتصال سامانه‌ی شما به زرین کال.
+
+| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `business_id` | `str` | بله | شناسه‌ی کسب‌وکار (UUID) — از پشتیبانی زرین کال دریافت می‌شود | `"a3d67f28-94b1-4c5e-8f70-16e2b5c9d84a"` |
+| `user_id` | `str` | بله | شناسه‌ی کاربر (UUID) | `"5b9e3d17-0c84-4f2a-b6d1-7e4a92c8f035"` |
+| `mobile` | `str` | بله | شماره‌ی موبایل کاربر با صفر ابتدایی | `"09120000000"` |
+| `description` | `str` | بله | شرح نشست | `"اتصال نرم‌افزار فروش"` |
+
+<div dir="ltr">
+
+```python
+from zarincall import connection_new
+
+result = connection_new(
+    business_id="a3d67f28-94b1-4c5e-8f70-16e2b5c9d84a", user_id="5b9e3d17-0c84-4f2a-b6d1-7e4a92c8f035",
+    mobile="09120000000", description="اتصال نرم‌افزار فروش",
+)
+if result["success"]:
+    print(result["data"]["Token"])
+else:
+    print(result["message"])
+```
+
+</div>
+
+نمونه‌ی `data`:
+
+<div dir="ltr">
+
+```python
+{"Token": "c92b7e04-6a1d-4835-b3f9-58d0e7a4162c"}
+```
+
+</div>
+
+> مقدار `BusinessID` را از پشتیبانی زرین کال دریافت کنید. توکن موقت در `connection_confirm` تایید می‌شود.
+
+### تایید نشست
+
+`Connection/Confirm` — `connection_confirm()`
+
+تایید توکن موقت با کد پیامک‌شده و دریافت شناسه‌ی نشست.
+
+| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `token` | `str` | بله | توکن موقت دریافت‌شده از connection_new | `"c92b7e04-6a1d-4835-b3f9-58d0e7a4162c"` |
+| `verify_code` | `str` | بله | کد پیامک‌شده | `"730416"` |
+
+<div dir="ltr">
+
+```python
+from zarincall import connection_confirm
+
+result = connection_confirm(
+    token="c92b7e04-6a1d-4835-b3f9-58d0e7a4162c",
+    verify_code="730416",
+)
+if result["success"]:
+    print(result["data"]["ID"])
+else:
+    print(result["message"])
+```
+
+</div>
+
+نمونه‌ی `data`:
+
+<div dir="ltr">
+
+```python
+{"ID": "e1840c6b-2f9d-4a73-95be-c07d3f61a852"}
+```
+
+</div>
+
+### بررسی اعتبار نشست
+
+`Connection/IsValid` — `connection_is_valid()`
+
+بررسی معتبر بودن یک نشست.
+
+| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `id` | `str` | بله | شناسه‌ی نشست (UUID) | `"e1840c6b-2f9d-4a73-95be-c07d3f61a852"` |
+
+<div dir="ltr">
+
+```python
+from zarincall import connection_is_valid
+
+result = connection_is_valid("e1840c6b-2f9d-4a73-95be-c07d3f61a852")
+if result["success"]:
+    print("نشست معتبر است.")
+else:
+    print(result["message"])
+```
+
+</div>
+
+این سرویس فیلد نتیجه ندارد و `data` برابر `None` است؛ نتیجه را از `success` بخوانید.
+
+### پایان نشست
+
+`Connection/Terminate` — `connection_terminate()`
+
+خاتمه دادن به یک نشست.
+
+| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `user_id` | `str` | بله | شناسه‌ی کاربر (UUID) | `"5b9e3d17-0c84-4f2a-b6d1-7e4a92c8f035"` |
+| `id` | `str` | بله | شناسه‌ی نشست (UUID) | `"e1840c6b-2f9d-4a73-95be-c07d3f61a852"` |
+
+<div dir="ltr">
+
+```python
+from zarincall import connection_terminate
+
+result = connection_terminate(
+    user_id="5b9e3d17-0c84-4f2a-b6d1-7e4a92c8f035",
+    id="e1840c6b-2f9d-4a73-95be-c07d3f61a852",
+)
+if result["success"]:
+    print("نشست پایان یافت.")
+else:
+    print(result["message"])
+```
+
+</div>
+
+این سرویس فیلد نتیجه ندارد و `data` برابر `None` است؛ نتیجه را از `success` بخوانید.
+
+### ارسال پیام صوتی
+
+`Message/Send` — `message_send()`
+
+ارسال پیام صوتی به یک یا چند گیرنده.
+
+| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `voice_id` | `str` | بله | شناسه‌ی فایل صوتی | `"8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13"` |
+| `numbers` | `List[str]` | بله | شماره‌ی گیرندگان، موبایل یا تلفن ثابت با صفر ابتدایی | `["09120000000"]` |
+
+مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است، چون ارسال به یک یا چند گیرنده زمان‌بر است.
+
+<div dir="ltr">
+
+```python
+from zarincall import message_send
+
+result = message_send(
+    voice_id="8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13",
+    numbers=["09120000000"],
+)
+if result["success"]:
+    print(result["data"]["MsgID"])
+else:
+    print(result["message"])
+```
+
+</div>
+
+نمونه‌ی `data`:
+
+<div dir="ltr">
+
+```python
+{"MsgID": "F47A2C90-51BE-4D68-9E07-3A8C6B1D5E24"}
+```
+
+</div>
+
+> این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب را مصرف می‌کند.
+
+### ارسال پیام صوتی تعاملی
+
+`Message/SendIVC` — `message_send_ivc()`
+
+تماس تعاملی با دریافت عدد از مخاطب و ارسال پیامک.
+
+| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `voice_id` | `str` | بله | شناسه‌ی فایل صوتی | `"8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13"` |
+| `numbers` | `List[str]` | بله | شماره‌ی گیرندگان، موبایل یا تلفن ثابت با صفر ابتدایی | `["09120000000"]` |
+| `digit` | `int` | بله | عدد تعاملی که مخاطب شماره‌گیری می‌کند | `5` |
+| `sms` | `str` | بله | متن پیامک تعاملی | `"درخواست شما ثبت شد."` |
+
+مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است، چون ارسال به یک یا چند گیرنده زمان‌بر است.
+
+<div dir="ltr">
+
+```python
+from zarincall import message_send_ivc
+
+result = message_send_ivc(
+    voice_id="8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13", numbers=["09120000000"],
+    digit=5, sms="درخواست شما ثبت شد.",
+)
+if result["success"]:
+    print(result["data"]["MsgID"])
+else:
+    print(result["message"])
+```
+
+</div>
+
+نمونه‌ی `data`:
+
+<div dir="ltr">
+
+```python
+{"MsgID": "F47A2C90-51BE-4D68-9E07-3A8C6B1D5E24"}
+```
+
+</div>
+
+> این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب را مصرف می‌کند.
+
+### ارسال پیام صوتی هوشمند
+
+`Message/SendSmart` — `message_send_smart()`
+
+تبدیل متن اختصاصی هر گیرنده به صوت و برقراری تماس.
+
+پارامتر `data` فهرستی از پیام‌هاست (`List[Dict[str, Any]]`، اجباری) و هر عضو آن با تابع `smart_item` و این پارامترها ساخته می‌شود:
+
+| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `text` | `str` | بله | متن اختصاصی گیرنده که به صوت تبدیل می‌شود | `"نوبت شما فردا ساعت ده است."` |
+| `number` | `str` | بله | شماره‌ی موبایل یا تلفن ثابت گیرنده با صفر ابتدایی | `"09120000000"` |
+| `gender` | `int` | بله | گوینده: آقا = 1، خانم = 2 | `2` |
+| `speech_type` | `int` | بله | موتور تبدیل: هوش مصنوعی = 1، نسل قبل = 2 | `1` |
+| `digit` | `int` | بله | عدد تعاملی که مخاطب شماره‌گیری می‌کند | `5` |
+| `sms` | `Optional[str]` | خیر | متن پیامک تعاملی | `"نوبت شما تایید شد."` |
+
+مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است، چون تبدیل متن هر گیرنده به صوت زمان‌بر است.
+
+<div dir="ltr">
+
+```python
+from zarincall import message_send_smart, smart_item
+
+item = smart_item("نوبت شما فردا ساعت ده است.", "09120000000", gender=2, speech_type=1, digit=5)
+result = message_send_smart([item])
+if result["success"]:
+    print(result["data"]["MsgIDs"])
+else:
+    print(result["message"])
+```
+
+</div>
+
+نمونه‌ی `data`:
+
+<div dir="ltr">
+
+```python
+{"MsgIDs": ["F47A2C90-51BE-4D68-9E07-3A8C6B1D5E24"]}
+```
+
+</div>
+
+> این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب را مصرف می‌کند.
+
+### ارسال کد تایید تلفنی (OTP)
+
+`Message/SendOTP` — `message_send_otp()`
+
+خواندن کد تایید برای گیرنده با تماس تلفنی.
+
+| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `code` | `str` | بله | کد تاییدی که برای گیرنده خوانده می‌شود | `"482913"` |
+| `number` | `str` | بله | شماره‌ی موبایل یا تلفن ثابت گیرنده با صفر ابتدایی | `"09120000000"` |
+
+<div dir="ltr">
+
+```python
+from zarincall import message_send_otp
+
+result = message_send_otp(code="482913", number="09120000000")
+if result["success"]:
+    print(result["data"]["MsgID"])
+else:
+    print(result["message"])
+```
+
+</div>
+
+نمونه‌ی `data`:
+
+<div dir="ltr">
+
+```python
+{"MsgID": "F47A2C90-51BE-4D68-9E07-3A8C6B1D5E24"}
+```
+
+</div>
+
+> این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب را مصرف می‌کند. کد را در برنامه‌ی خود تولید و نگه‌داری کنید؛ نمونه‌ی کامل در بخش ۷ آمده است.
+
+### ارسال کد تایید با پیش‌اعلان (OTP2)
+
+`Message/SendOTP2` — `message_send_otp2()`
+
+پخش پیام صوتی دلخواه پیش از خواندن کد تایید.
+
+| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `voice_id` | `str` | بله | شناسه‌ی فایل صوتی پیش‌اعلان | `"8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13"` |
+| `code` | `str` | بله | کد تاییدی که برای گیرنده خوانده می‌شود | `"482913"` |
+| `number` | `str` | بله | شماره‌ی موبایل یا تلفن ثابت گیرنده با صفر ابتدایی | `"09120000000"` |
+
+<div dir="ltr">
+
+```python
+from zarincall import message_send_otp2
+
+result = message_send_otp2(
+    voice_id="8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13", code="482913",
+    number="09120000000",
+)
+if result["success"]:
+    print(result["data"]["MsgID"])
+else:
+    print(result["message"])
+```
+
+</div>
+
+نمونه‌ی `data`:
+
+<div dir="ltr">
+
+```python
+{"MsgID": "F47A2C90-51BE-4D68-9E07-3A8C6B1D5E24"}
+```
+
+</div>
+
+> این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب را مصرف می‌کند.
+
+### حذف پیام صوتی
+
+`Message/Delete` — `message_delete()`
+
+حذف یک پیام ارسالی.
+
+| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `msg_id` | `str` | بله | شناسه‌ی پیام | `"F47A2C90-51BE-4D68-9E07-3A8C6B1D5E24"` |
+
+<div dir="ltr">
+
+```python
+from zarincall import message_delete
+
+result = message_delete("F47A2C90-51BE-4D68-9E07-3A8C6B1D5E24")
+if result["success"]:
+    print("پیام حذف شد.")
+else:
+    print(result["message"])
+```
+
+</div>
+
+این سرویس فیلد نتیجه ندارد و `data` برابر `None` است؛ نتیجه را از `success` بخوانید.
+
+> این عملیات داده را حذف می‌کند؛ پیش از فراخوانی از درستی شناسه مطمئن شوید.
+
+### دریافت اطلاعات پیام صوتی
+
+`Message/Get` — `message_get()`
+
+وضعیت ارسال و تعداد موفق و ناموفق یک پیام.
+
+| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `msg_id` | `str` | بله | شناسه‌ی پیام | `"F47A2C90-51BE-4D68-9E07-3A8C6B1D5E24"` |
+
+<div dir="ltr">
+
+```python
+from zarincall import message_get
+
+result = message_get("F47A2C90-51BE-4D68-9E07-3A8C6B1D5E24")
+if result["success"]:
+    info = result["data"]["Data"]
+    print(info["SendStatus"], info["RecSuccess"], info["RecFailed"])
+else:
+    print(result["message"])
+```
+
+</div>
+
+نمونه‌ی `data`:
+
+<div dir="ltr">
+
+```python
+{
+    "Data": {
+        "MsgID": "F47A2C90-51BE-4D68-9E07-3A8C6B1D5E24",
+        "VoiceID": "8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13",
+        "Title": "پیام خوش‌آمد",
+        "AddDate": "2026-01-10T09:30:00",
+        "AddDateFarsi": "1404/10/20 09:30:00",
+        "ScheduleDate": "2026-01-10T09:30:00",
+        "ScheduleDateFarsi": "1404/10/20 09:30:00",
+        "RecCount": 50,
+        "SendStatus": 3,
+        "SendDate": "2026-01-10T09:31:00",
+        "SendDateFarsi": "1404/10/20 09:31:00",
+        "RecSuccess": 48,
+        "RecFailed": 2,
+        "SendDes": None,
+    },
+}
+```
+
+</div>
+
+> فیلد `SendStatus` یکی از مقدارهای `0`، `1`، `2`، `3`، `4`، `5`، `6` و `8` است.
+
+### دریافت مانده‌ی اعتبار
+
+`User/GetPulse` — `user_get_pulse()`
+
+مانده‌ی اعتبار حساب بر حسب پالس.
+
+این سرویس پارامتر ورودی ندارد.
+
+<div dir="ltr">
+
+```python
+from zarincall import user_get_pulse
+
+result = user_get_pulse()
+if result["success"]:
+    print(result["data"]["Pulse"])
+else:
+    print(result["message"])
+```
+
+</div>
+
+نمونه‌ی `data`:
+
+<div dir="ltr">
+
+```python
+{"Pulse": 25000}
+```
+
+</div>
+
+### انتقال اعتبار به کاربر
+
+`User/TransferPulse` — `user_transfer_pulse()`
+
+انتقال پالس از حساب کسب‌وکار به کاربر زیرمجموعه.
+
+| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `user_id` | `str` | بله | شناسه‌ی کاربر گیرنده‌ی اعتبار (UUID) | `"5b9e3d17-0c84-4f2a-b6d1-7e4a92c8f035"` |
+| `pulse_amount` | `int` | بله | مقدار پالس برای انتقال | `5000` |
+| `description` | `str` | بله | شرح انتقال | `"شارژ حساب کاربر"` |
+
+<div dir="ltr">
+
+```python
+from zarincall import user_transfer_pulse
+
+result = user_transfer_pulse(
+    user_id="5b9e3d17-0c84-4f2a-b6d1-7e4a92c8f035", pulse_amount=5000,
+    description="شارژ حساب کاربر",
+)
+if result["success"]:
+    print("اعتبار منتقل شد.")
+else:
+    print(result["message"])
+```
+
+</div>
+
+این سرویس فیلد نتیجه ندارد و `data` برابر `None` است؛ نتیجه را از `success` بخوانید.
+
+> این سرویس اعتبار را از حساب شما منتقل می‌کند؛ پیش از فراخوانی، شناسه‌ی کاربر و مقدار پالس را بررسی کنید.
+
+### ثبت‌نام کاربر
+
+`User/SignUp` — `user_sign_up()`
+
+ثبت‌نام کاربر زیرمجموعه‌ی کسب‌وکار.
+
+| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `mobile` | `str` | بله | شماره‌ی موبایل کاربر با صفر ابتدایی | `"09120000000"` |
+| `domain` | `Optional[str]` | خیر | دامنه‌ی کسب‌وکار — از پشتیبانی زرین کال دریافت می‌شود | `"zarincall.ir"` |
+| `owner_code` | `Optional[str]` | خیر | کد کاربر معرف، برای کارمزد معرفی | `"uc2040"` |
+| `first_name` | `Optional[str]` | خیر | نام | `"نام کاربر"` |
+| `last_name` | `Optional[str]` | خیر | نام خانوادگی | `"نام خانوادگی کاربر"` |
+| `company` | `Optional[str]` | خیر | نام شرکت یا کسب‌وکار | `"نام شرکت"` |
+| `email` | `Optional[str]` | خیر | آدرس ایمیل | `"info@zarincall.ir"` |
+
+<div dir="ltr">
+
+```python
+from zarincall import user_sign_up
+
+result = user_sign_up(
+    mobile="09120000000", domain="zarincall.ir",
+    first_name="نام کاربر", last_name="نام خانوادگی کاربر",
+)
+if result["success"]:
+    print(result["data"]["ID"])
+else:
+    print(result["message"])
+```
+
+</div>
+
+نمونه‌ی `data`:
+
+<div dir="ltr">
+
+```python
+{"ID": "5b9e3d17-0c84-4f2a-b6d1-7e4a92c8f035"}
+```
+
+</div>
+
+> مقدار `Domain` را از پشتیبانی زرین کال دریافت کنید.
+
+### بارگذاری فایل صوتی
+
+`Voice/UploadBase64` — `voice_upload_base64()`
+
+بارگذاری فایل صوتی با محتوای Base64.
+
+| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `file_name` | `str` | بله | نام فایل همراه با پسوند | `"welcome.wav"` |
+| `file_byte_base64` | `str` | بله | محتوای فایل به‌صورت Base64؛ با read_file_base64 ساخته می‌شود | `"UklGRiQAAABXQVZF..."` |
+
+مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است، چون محتوای فایل حجیم است.
+
+<div dir="ltr">
+
+```python
+from zarincall import read_file_base64, voice_upload_base64
+
+content = read_file_base64("welcome.wav")
+if not content:
+    print("فایل صوتی پیدا نشد.")
+else:
+    result = voice_upload_base64("welcome.wav", content)
+    print(result["data"]["VoiceID"] if result["success"] else result["message"])
+```
+
+</div>
+
+نمونه‌ی `data`:
+
+<div dir="ltr">
+
+```python
+{"VoiceID": "8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13"}
+```
+
+</div>
+
+> تابع `read_file_base64` محتوای فایل را به Base64 تبدیل می‌کند و اگر فایل پیدا نشود یا قابل خواندن نباشد، رشته‌ی خالی برمی‌گرداند.
+
+### دریافت مشخصات فایل صوتی
+
+`Voice/Get` — `voice_get()`
+
+مشخصات یک فایل صوتی ذخیره‌شده.
+
+| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `voice_id` | `str` | بله | شناسه‌ی فایل صوتی | `"8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13"` |
+
+<div dir="ltr">
+
+```python
+from zarincall import voice_get
+
+result = voice_get("8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13")
+if result["success"]:
+    info = result["data"]["Data"]
+    print(info["Title"], info["Duration"])
+else:
+    print(result["message"])
+```
+
+</div>
+
+نمونه‌ی `data`:
+
+<div dir="ltr">
+
+```python
+{
+    "Data": {
+        "VoiceID": "8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13",
+        "AddDate": "2026-01-10T09:30:00",
+        "AddDateFarsi": "1404/10/20 09:30:00",
+        "Title": "پیام خوش‌آمد",
+        "Duration": 12,
+        "VoiceStatus": 2,
+        "MediaTypeName": "audio/wav",
+        "DataSize": 192044,
+        "StoreForEver": False,
+    },
+}
+```
+
+</div>
+
+> فیلد `VoiceStatus` یکی از مقدارهای `0`، `2` و `3` است.
+
+### حذف فایل صوتی
+
+`Voice/Delete` — `voice_delete()`
+
+حذف یک فایل صوتی ذخیره‌شده.
+
+| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `voice_id` | `str` | بله | شناسه‌ی فایل صوتی | `"8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13"` |
+
+<div dir="ltr">
+
+```python
+from zarincall import voice_delete
+
+result = voice_delete("8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13")
+if result["success"]:
+    print("فایل صوتی حذف شد.")
+else:
+    print(result["message"])
+```
+
+</div>
+
+این سرویس فیلد نتیجه ندارد و `data` برابر `None` است؛ نتیجه را از `success` بخوانید.
+
+> این عملیات داده را حذف می‌کند؛ پیش از فراخوانی از درستی شناسه مطمئن شوید.
+
+### فهرست فایل‌های صوتی
+
+`Voice/List` — `voice_list()`
+
+فهرست صفحه‌بندی‌شده‌ی فایل‌های صوتی حساب.
+
+| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `add_date_from` | `Optional[str]` | خیر | فیلتر از تاریخ (date-time میلادی) | `"2026-01-01T00:00:00"` |
+| `add_date_to` | `Optional[str]` | خیر | فیلتر تا تاریخ (date-time میلادی) | `"2026-01-31T23:59:59"` |
+| `voice_status` | `Optional[int]` | خیر | فیلتر وضعیت؛ یکی از 0، 2 و 3 | `2` |
+| `page` | `int` | خیر | شماره‌ی صفحه؛ پیش‌فرض 1 | `1` |
+| `page_size` | `int` | خیر | تعداد در هر صفحه؛ پیش‌فرض 100 | `20` |
+| `search` | `Optional[str]` | خیر | کلیدواژه برای جستجو | `"خوش‌آمد"` |
+
+<div dir="ltr">
+
+```python
+from zarincall import voice_list
+
+result = voice_list(page=1, page_size=20)
+if result["success"]:
+    for voice in result["data"]["DataList"]:
+        print(voice["VoiceID"], voice["Title"])
+else:
+    print(result["message"])
+```
+
+</div>
+
+نمونه‌ی `data`:
+
+<div dir="ltr">
+
+```python
+{
+    "DataList": [
+        {
+            "VoiceID": "8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13",
+            "AddDate": "2026-01-10T09:30:00",
+            "AddDateFarsi": "1404/10/20 09:30:00",
+            "Title": "پیام خوش‌آمد",
+            "Duration": 12,
+            "VoiceStatus": 2,
+            "MediaTypeName": "audio/wav",
+            "DataSize": 192044,
+            "StoreForEver": False,
+        }
+    ],
+}
+```
+
+</div>
+
+> همه‌ی پارامترها اختیاری هستند. `VoiceStatus` یکی از مقدارهای `0`، `2` و `3` است.
+
+### دریافت محتوای فایل صوتی
+
+`Voice/Download` — `voice_download()`
+
+دریافت نام و محتوای Base64 فایل صوتی.
+
+| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `voice_id` | `str` | بله | شناسه‌ی فایل صوتی | `"8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13"` |
+
+مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است، چون محتوای فایل حجیم است.
+
+<div dir="ltr">
+
+```python
+import base64
+
+from zarincall import voice_download
+
+result = voice_download("8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13")
+if result["success"]:
+    with open("welcome.wav", "wb") as file:
+        file.write(base64.b64decode(result["data"]["FileByteBase64"]))
+else:
+    print(result["message"])
+```
+
+</div>
+
+نمونه‌ی `data`:
+
+<div dir="ltr">
+
+```python
+{
+    "FileName": "welcome.wav",
+    "FileByteBase64": "UklGRiQAAABXQVZF...",
+}
+```
+
+</div>
+
+### تبدیل متن به فایل صوتی
+
+`Voice/TextToVoice` — `voice_text_to_voice()`
+
+ساخت فایل صوتی از متن با گوینده‌ی آقا یا خانم.
+
+| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `title` | `str` | بله | عنوان فایل صوتی | `"پیام خوش‌آمد"` |
+| `gender` | `int` | بله | گوینده: آقا = 1، خانم = 2 | `2` |
+| `text` | `str` | بله | متنی که به صوت تبدیل می‌شود | `"به خانواده‌ی مشتریان ما خوش آمدید."` |
+| `save_days` | `int` | بله | مدت نگه‌داری فایل به روز؛ 0 یعنی فقط تبدیل | `7` |
+| `speech_type` | `int` | بله | موتور تبدیل: هوش مصنوعی = 1، نسل قبل = 2 | `1` |
+
+مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است، چون تبدیل متن به صوت زمان‌بر است.
+
+<div dir="ltr">
+
+```python
+from zarincall import voice_text_to_voice
+
+result = voice_text_to_voice(
+    title="پیام خوش‌آمد", gender=2, text="به خانواده‌ی مشتریان ما خوش آمدید.",
+    save_days=7, speech_type=1,
+)
+if result["success"]:
+    print(result["data"]["VoiceID"])
+else:
+    print(result["message"])
+```
+
+</div>
+
+نمونه‌ی `data`:
+
+<div dir="ltr">
+
+```python
+{
+    "VoiceID": "8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13",
+    "VoiceBase64": None,
+}
+```
+
+</div>
+
+> با `save_days` بزرگ‌تر از صفر، شناسه‌ی فایل در `VoiceID` و با `save_days=0`، محتوای فایل در `VoiceBase64` برمی‌گردد.
+
+## ۷. سناریوهای پرکاربرد
+
+در هر سه سناریو، ورودی پیش از ارسال بررسی می‌شود تا اعتبار حساب بابت درخواست نامعتبر مصرف نشود، هر مرحله یک فراخوانی دارد و با ناموفق بودن هر مرحله، برنامه پیام را نمایش می‌دهد و متوقف می‌شود.
+
+### ورود با کد تایید تلفنی
+
+کد با `secrets` در برنامه‌ی شما تولید و همراه با زمان انقضا ذخیره می‌شود. کد پس از مصرف حذف می‌شود و ارسال مجدد تا ۶۰ ثانیه ممکن نیست.
+
+<div dir="ltr">
+
+```python
+import secrets
+import time
+from zarincall import message_send_otp
+codes = {}  # فقط برای تست؛ در محیط عملیاتی از session یا Redis استفاده کنید
+
+
+def send_code(number):
+    if not (number.isascii() and number.isdigit() and len(number) == 11 and number[0] == "0"):
+        return "شماره‌ی گیرنده معتبر نیست."
+    if number in codes and time.time() < codes[number]["resend_at"]:
+        return "برای ارسال مجدد کمی صبر کنید."
+    code = str(100000 + secrets.randbelow(900000))
+    result = message_send_otp(code, number)
+    if not result["success"]:
+        return f"ارسال انجام نشد: {result['message']}"
+    codes[number] = {"code": code, "resend_at": time.time() + 60, "expires_at": time.time() + 120}
+    return "کد تایید ارسال شد."
+
+
+def check_code(number, user_code):
+    saved = codes.get(number)
+    if not saved or saved["code"] != user_code or time.time() > saved["expires_at"]:
+        return False
+    del codes[number]
+    return True
+```
+
+</div>
+
+در Django یا Flask، کد را در session یا Redis نگه دارید و تعداد دفعات ورود کد نادرست را محدود کنید.
+
+> **هشدار:** کد تایید را در پاسخ HTTP یا لاگ برنگردانید.
+
+### پیام صوتی از روی متن
+
+متن به فایل صوتی تبدیل می‌شود، شناسه‌ی فایل به سرویس ارسال داده می‌شود و `MsgID` برای دریافت وضعیت نگه‌داری می‌شود.
+
+<div dir="ltr">
+
+```python
+from zarincall import message_get, message_send, voice_text_to_voice
+
+
+def send_text(text, numbers):
+    if not text.strip() or not numbers:
+        return print("متن و شماره‌ی گیرندگان را وارد کنید.")
+    voice = voice_text_to_voice("پیام خوش‌آمد", 2, text, save_days=7, speech_type=1)
+    if not voice["success"]:
+        return print("ساخت فایل صوتی انجام نشد:", voice["message"])
+    sent = message_send(voice["data"]["VoiceID"], numbers)
+    if not sent["success"]:
+        return print("ارسال انجام نشد:", sent["message"])
+    return sent["data"]["MsgID"]  # این شناسه را در پایگاه داده نگه دارید
+
+
+# در یک درخواست جداگانه و پس از ارسال
+def show_status(msg_id):
+    result = message_get(msg_id)
+    if not result["success"]:
+        return print("دریافت وضعیت انجام نشد:", result["message"])
+    info = result["data"]["Data"]
+    print("موفق:", info["RecSuccess"], "ناموفق:", info["RecFailed"])
+```
+
+</div>
+
+### بررسی مانده‌ی اعتبار پیش از ارسال گروهی
+
+حداقل اعتبار را متناسب با تعداد گیرندگان و نیاز برنامه‌ی خود تعیین کنید.
+
+<div dir="ltr">
+
+```python
+from zarincall import message_send, user_get_pulse
+
+MIN_PULSE = 1000  # حداقل اعتبار مورد نیاز برنامه‌ی شما
+
+
+def send_group(voice_id, numbers):
+    if not voice_id or not numbers:
+        return "شناسه‌ی فایل صوتی و شماره‌ی گیرندگان را وارد کنید."
+    balance = user_get_pulse()
+    if not balance["success"]:
+        return f"دریافت اعتبار انجام نشد: {balance['message']}"
+    if balance["data"]["Pulse"] < MIN_PULSE:
+        return "اعتبار حساب برای این ارسال کافی نیست."
+    result = message_send(voice_id, numbers)
+    if not result["success"]:
+        return f"ارسال انجام نشد: {result['message']}"
+    return f"پیام ارسال شد. شناسه‌ی پیام: {result['data']['MsgID']}"
+```
+
+</div>
+
+## ۸. بررسی اتصال و کلید
+
+این دو گام هیچ تماسی برقرار نمی‌کنند.
+
+**گام اول، مسیر شبکه:**
+
+<div dir="ltr">
+
+```bash
+curl https://ws.zarincall.ir/apiv2/Connection/Check
+```
+
+</div>
+
+پاسخ متنی که با `ok` شروع می‌شود یعنی سرور در دسترس است. این سرویس به کلید نیاز ندارد، پس درستی کلید را نشان نمی‌دهد. پاسخ آن JSON نیست و از طریق SDK فراخوانی نمی‌شود.
+
+**گام دوم، درستی کلید:**
+
+<div dir="ltr">
+
+```python
+from zarincall import user_get_pulse
+
+result = user_get_pulse()
+
+if result["success"]:
+    print("کلید معتبر است. مانده‌ی اعتبار:", result["data"]["Pulse"])
+else:
+    print(f"{result['message']} (code: {result['code']})")
+```
+
+</div>
+
+کد `403` یعنی کلید نامعتبر است یا IP سرور شما برای آن کلید مجاز نیست.
+
+## ۹. مدیریت خطا
+
+فقط `success` را بررسی کنید:
+
+- مقدار `success = True` یعنی پاسخ پردازش شده و قابل استفاده است و `data` نتیجه‌ی موردنظر را دارد.
+- هر حالت دیگر یعنی درخواست ناموفق بوده است؛ دلیل در `message` و معادل عددی آن در `code` است.
+- مقدار `code = 403` یعنی کلید نامعتبر است یا محدودیت IP آن اجازه‌ی دسترسی نمی‌دهد.
+
+کد HTTP در خروجی این SDK وجود ندارد و همه‌ی پاسخ‌ها، حتی ۴۰۳، با همان قالب چهارکلیدی برمی‌گردند.
+
+خطاهای رایج:
+
+| وضعیت | راه‌حل |
+|---|---|
+| توکن تنظیم نشده است | متغیر محیطی `ZARINCALL_TOKEN` را تنظیم و برنامه را دوباره اجرا کنید |
+| مسیر خروجی سرور بسته است | دسترسی خروجی سرور به `ws.zarincall.ir` روی پورت 443 را باز کنید |
+| `SSLError` روی سیستم‌های قدیمی | `certifi` را با `pip install --upgrade certifi` به‌روز کنید و `SSL_VERIFY` را روشن نگه دارید |
+
+> فراخوانی را در حلقه‌ی بی‌نهایت قرار ندهید. تلاش مجدد خودکار توصیه نمی‌شود، چون هر فراخوانی هزینه دارد.
+
+## ۱۰. نکات امنیتی و عملیاتی
+
+- این SDK را فقط سمت سرور (Django، Flask، FastAPI یا سرویس پس‌زمینه) اجرا کنید. آن را در برنامه‌ی توزیع‌شده به کاربر نهایی (اپ دسکتاپ، اسکریپت یا فایل PyInstaller) قرار ندهید، چون توکن از فایل توزیع‌شده قابل استخراج است.
+- توکن را در گیت نگذارید؛ از متغیر محیطی یا فایل `.env` خارج از مخزن استفاده کنید.
+- پس از تحویل پروژه کلید را حذف کنید تا مالک پروژه کلید خودش را بسازد.
+- روی فرم‌ها قفل ضد ارسال دوباره بگذارید.
+- ورودی کاربر را پیش از ارسال اعتبارسنجی کنید.
+- این SDK همگام (sync) است. در کد async آن را با `asyncio.to_thread` یا `run_in_executor` صدا بزنید:
+
+<div dir="ltr">
+
+```python
+result = await asyncio.to_thread(message_send_otp, "482913", "09120000000")
+```
+
+</div>
+
+## ۱۱. پشتیبانی و منابع
+
+- وب‌سایت: https://www.zarincall.ir
+- پنل کاربری: https://my.zarincall.ir
+- نمونه‌کد سایر زبان‌ها: https://ws.zarincall.ir/code
+- محیط تست: https://ws.zarincall.ir/test
+- OpenAPI: https://ws.zarincall.ir/json
+- مستندات Postman: https://documenter.getpostman.com/view/15680541/TzRPjUYw
+- مخزن: https://github.com/zarincall/python-sdk
+- تعرفه‌ها: https://www.zarincall.ir/pricing/
+- تلفن: `90009955`
+- ایمیل: info@zarincall.ir
+- نشانی: تهران، خیابان مطهری، پلاک ۲۸
+- شبکه‌های اجتماعی: [تلگرام](https://t.me/zarincall)، [بله](https://ble.ir/zarincall)، [روبیکا](https://rubika.ir/zarincall)، [اینستاگرام](https://instagram.com/zarincall)، [لینکدین](https://linkedin.com/company/zarincall)
+
+</div>
