@@ -4,14 +4,12 @@ ZarinCall Python SDK — ارسال پیام صوتی تعاملی
 https://www.zarincall.ir
 """
 
-from typing import List
+from typing import List, Optional
 
+from .. import config
 from ..core import ApiResult, request
 
 URL = "https://ws.zarincall.ir/apiv2/Message/SendIVC"
-
-# مهلت پیش‌فرض این سرویس به ثانیه — ارسال به یک یا چند گیرنده زمان‌بر است
-TIMEOUT = 120
 
 
 def message_send_ivc(
@@ -19,7 +17,7 @@ def message_send_ivc(
     numbers: List[str],
     digit: int,
     sms: str,
-    timeout: int = TIMEOUT,
+    timeout: Optional[int] = None,
 ) -> ApiResult:
     """
     تماس تعاملی با دریافت عدد از مخاطب و ارسال پیامک
@@ -30,8 +28,7 @@ def message_send_ivc(
     :param numbers: شماره‌ی گیرندگان، موبایل یا تلفن ثابت با صفر ابتدایی
     :param digit: عدد تعاملی که مخاطب شماره‌گیری می‌کند
     :param sms: متن پیامک تعاملی
-    :param timeout: مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۱۲۰ ثانیه، چون ارسال به یک یا چند
-        گیرنده زمان‌بر است
+    :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
     :return: شناسه‌ی پیام در result["data"]["MsgID"]
     """
     return request(URL, {
@@ -40,3 +37,23 @@ def message_send_ivc(
         "Digit": digit,
         "Sms": sms,
     }, timeout=timeout)
+
+
+def message_send_ivc_get(voice_id: str, numbers: str, digit: int, sms: Optional[str] = None, timeout: Optional[int] = None) -> ApiResult:
+    """
+    ارسال پیام صوتی با متد GET
+
+    کلید در آدرس ارسال می‌شود و ممکن است در لاگ سرور یا پروکسی بماند؛ message_send پیشنهاد می‌شود.
+
+    :param voice_id: شناسه‌ی فایل صوتی
+    :param numbers: شماره‌ی گیرنده با صفر ابتدایی
+    :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
+    :return: شناسه‌ی پیام در result["data"]["MsgID"]
+    """
+    return request(URL, {
+        "apikey": config.TOKEN,
+        "voiceId": voice_id,
+        "numbers": numbers,
+        "digit": digit,
+        "sms": sms,
+    }, timeout, method="GET")

@@ -4,16 +4,14 @@ ZarinCall Python SDK — دریافت مشخصات فایل صوتی
 https://www.zarincall.ir
 """
 
-from .. import config
+from typing import Optional
+
 from ..core import ApiResult, request
 
 URL = "https://ws.zarincall.ir/apiv2/Voice/Get"
 
-# مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری
-TIMEOUT = config.TIMEOUT
 
-
-def voice_get(voice_id: str, timeout: int = TIMEOUT) -> ApiResult:
+def voice_get(voice_id: str, timeout: Optional[int] = None) -> ApiResult:
     """
     مشخصات یک فایل صوتی ذخیره‌شده
 
@@ -28,7 +26,7 @@ def voice_get(voice_id: str, timeout: int = TIMEOUT) -> ApiResult:
     - StoreForEver: وضعیت ذخیره‌ی بلندمدت
 
     :param voice_id: شناسه‌ی فایل صوتی
-    :param timeout: مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه، چون سرویس سبک است
+    :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
     :return: مشخصات فایل در result["data"]["Data"]
     """
     return request(URL, {

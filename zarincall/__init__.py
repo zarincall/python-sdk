@@ -8,8 +8,9 @@ from .services.connection_new import connection_new
 from .services.connection_confirm import connection_confirm
 from .services.connection_is_valid import connection_is_valid
 from .services.connection_terminate import connection_terminate
-from .services.message_send import message_send
-from .services.message_send_ivc import message_send_ivc
+from .services.connection_check import connection_check
+from .services.message_send import message_send, message_send_get
+from .services.message_send_ivc import message_send_ivc, message_send_ivc_get
 from .services.message_send_smart import message_send_smart, smart_item
 from .services.message_send_otp import message_send_otp
 from .services.message_send_otp2 import message_send_otp2
@@ -26,6 +27,9 @@ from .services.voice_download import voice_download
 from .services.voice_text_to_voice import voice_text_to_voice
 
 __all__ = [
+    "connection_check",
+    "message_send_get",
+    "message_send_ivc_get",
     "connection_new",
     "connection_confirm",
     "connection_is_valid",

@@ -6,13 +6,9 @@ https://www.zarincall.ir
 
 from typing import Optional
 
-from .. import config
 from ..core import ApiResult, request
 
 URL = "https://ws.zarincall.ir/apiv2/User/SignUp"
-
-# مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری
-TIMEOUT = config.TIMEOUT
 
 
 def user_sign_up(
@@ -23,7 +19,7 @@ def user_sign_up(
     last_name: Optional[str] = None,
     company: Optional[str] = None,
     email: Optional[str] = None,
-    timeout: int = TIMEOUT,
+    timeout: Optional[int] = None,
 ) -> ApiResult:
     """
     ثبت‌نام کاربر زیرمجموعه‌ی کسب‌وکار
@@ -35,7 +31,7 @@ def user_sign_up(
     :param last_name: نام خانوادگی (اختیاری)
     :param company: نام شرکت یا کسب‌وکار (اختیاری)
     :param email: آدرس ایمیل (اختیاری)
-    :param timeout: مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه، چون سرویس سبک است
+    :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
     :return: شناسه‌ی کاربر در result["data"]["ID"]
     """
     return request(URL, {

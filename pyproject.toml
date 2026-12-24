@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zarincall"
-version = "1.0.0"
+version = "1.1.0"
 description = "SDK رسمی Python زرین کال: پیام صوتی، تماس تعاملی و هوشمند و ارسال کد تایید تلفنی (OTP)"
 readme = "README.md"
 requires-python = ">=3.10"

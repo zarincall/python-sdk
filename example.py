@@ -1,5 +1,6 @@
 """
-ZarinCall Python SDK — نمونه استفاده
+ZarinCall Python SDK
+نمونه‌ی استفاده؛ ارسال کد تایید تلفنی (OTP)
 
 https://www.zarincall.ir
 """

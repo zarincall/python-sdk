@@ -6,13 +6,9 @@ https://www.zarincall.ir
 
 from typing import Optional
 
-from .. import config
 from ..core import ApiResult, request
 
 URL = "https://ws.zarincall.ir/apiv2/Voice/List"
-
-# مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری
-TIMEOUT = config.TIMEOUT
 
 
 def voice_list(
@@ -22,7 +18,7 @@ def voice_list(
     page: int = 1,
     page_size: int = 100,
     search: Optional[str] = None,
-    timeout: int = TIMEOUT,
+    timeout: Optional[int] = None,
 ) -> ApiResult:
     """
     فهرست صفحه‌بندی‌شده‌ی فایل‌های صوتی حساب
@@ -43,7 +39,7 @@ def voice_list(
     :param page: شماره‌ی صفحه؛ پیش‌فرض 1
     :param page_size: تعداد در هر صفحه؛ پیش‌فرض 100
     :param search: کلیدواژه برای جستجو (اختیاری)
-    :param timeout: مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه، چون سرویس سبک است
+    :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
     :return: فهرست فایل‌ها در result["data"]["DataList"]
     """
     return request(URL, {

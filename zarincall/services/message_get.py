@@ -4,16 +4,14 @@ ZarinCall Python SDK — دریافت اطلاعات پیام صوتی
 https://www.zarincall.ir
 """
 
-from .. import config
+from typing import Optional
+
 from ..core import ApiResult, request
 
 URL = "https://ws.zarincall.ir/apiv2/Message/Get"
 
-# مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری
-TIMEOUT = config.TIMEOUT
 
-
-def message_get(msg_id: str, timeout: int = TIMEOUT) -> ApiResult:
+def message_get(msg_id: str, timeout: Optional[int] = None) -> ApiResult:
     """
     وضعیت ارسال و تعداد موفق و ناموفق یک پیام
 
@@ -31,7 +29,7 @@ def message_get(msg_id: str, timeout: int = TIMEOUT) -> ApiResult:
     - SendDes: شرح ارسال
 
     :param msg_id: شناسه‌ی پیام
-    :param timeout: مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه، چون سرویس سبک است
+    :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
     :return: اطلاعات پیام در result["data"]["Data"]
     """
     return request(URL, {

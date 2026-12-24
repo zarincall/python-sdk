@@ -10,9 +10,6 @@ from ..core import ApiResult, request
 
 URL = "https://ws.zarincall.ir/apiv2/Message/SendSmart"
 
-# مهلت پیش‌فرض این سرویس به ثانیه — تبدیل متن هر گیرنده به صوت زمان‌بر است
-TIMEOUT = 120
-
 
 def smart_item(
     text: str,
@@ -48,15 +45,14 @@ def smart_item(
     return item
 
 
-def message_send_smart(data: List[Dict[str, Any]], timeout: int = TIMEOUT) -> ApiResult:
+def message_send_smart(data: List[Dict[str, Any]], timeout: Optional[int] = None) -> ApiResult:
     """
     تبدیل متن اختصاصی هر گیرنده به صوت و برقراری تماس
 
     این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب را مصرف می‌کند.
 
     :param data: فهرست پیام‌ها؛ هر عضو با smart_item ساخته می‌شود
-    :param timeout: مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۱۲۰ ثانیه، چون تبدیل متن هر گیرنده به
-        صوت زمان‌بر است
+    :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
     :return: فهرست شناسه‌ی پیام‌ها در result["data"]["MsgIDs"]
     """
     return request(URL, {

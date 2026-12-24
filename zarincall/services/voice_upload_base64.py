@@ -7,12 +7,11 @@ https://www.zarincall.ir
 import base64
 import os
 
+from typing import Optional
+
 from ..core import ApiResult, request
 
 URL = "https://ws.zarincall.ir/apiv2/Voice/UploadBase64"
-
-# مهلت پیش‌فرض این سرویس به ثانیه — محتوای فایل حجیم است
-TIMEOUT = 120
 
 
 def read_file_base64(file_path: str) -> str:
@@ -32,14 +31,14 @@ def read_file_base64(file_path: str) -> str:
 def voice_upload_base64(
     file_name: str,
     file_byte_base64: str,
-    timeout: int = TIMEOUT,
+    timeout: Optional[int] = None,
 ) -> ApiResult:
     """
     بارگذاری فایل صوتی با محتوای Base64
 
     :param file_name: نام فایل همراه با پسوند
     :param file_byte_base64: محتوای فایل به‌صورت Base64؛ با read_file_base64 ساخته می‌شود
-    :param timeout: مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۱۲۰ ثانیه، چون محتوای فایل حجیم است
+    :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
     :return: شناسه‌ی فایل صوتی در result["data"]["VoiceID"]
     """
     return request(URL, {
