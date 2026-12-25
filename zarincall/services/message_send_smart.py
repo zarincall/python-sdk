@@ -53,7 +53,7 @@ def message_send_smart(data: List[Dict[str, Any]], timeout: Optional[int] = None
 
     :param data: فهرست پیام‌ها؛ هر عضو با smart_item ساخته می‌شود
     :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
-    :return: فهرست شناسه‌ی پیام‌ها در result["data"]["MsgIDs"]
+    :return: فهرست شناسه‌ی پیام‌ها در result["MsgIDs"]
     """
     return request(URL, {
         "Data": data,

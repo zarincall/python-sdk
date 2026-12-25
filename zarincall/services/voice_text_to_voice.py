@@ -28,8 +28,8 @@ def voice_text_to_voice(
     :param save_days: مدت نگه‌داری فایل به روز؛ 0 یعنی فقط تبدیل
     :param speech_type: موتور تبدیل: هوش مصنوعی = 1، نسل قبل = 2
     :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
-    :return: با save_days بزرگ‌تر از صفر، شناسه در result["data"]["VoiceID"] و با save_days=0،
-        محتوای Base64 در result["data"]["VoiceBase64"]
+    :return: با save_days بزرگ‌تر از صفر، شناسه در result["VoiceID"] و با save_days=0،
+        محتوای Base64 در result["VoiceBase64"]
     """
     return request(URL, {
         "Title": title,

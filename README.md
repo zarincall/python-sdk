@@ -79,10 +79,10 @@ from zarincall import message_send_otp
 
 result = message_send_otp("482913", "09120000000")
 
-if result["success"]:
-    print("شناسه‌ی پیام:", result["data"]["MsgID"])
+if result["R_Success"]:
+    print("شناسه‌ی پیام:", result["MsgID"])
 else:
-    print("ارسال انجام نشد:", result["message"])
+    print("ارسال انجام نشد:", result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
@@ -93,7 +93,7 @@ else:
 
 - کلید را در پنل https://my.zarincall.ir از منوی **وب سرویس ← کلیدها** بسازید؛ تعداد کلیدها نامحدود است.
 - فقط متغیر محیطی `ZARINCALL_TOKEN` (یا `config.TOKEN`) را تنظیم کنید. SDK آن را به‌صورت خودکار در هدر <code dir="ltr">Authorization: Bearer {token}</code> همه‌ی درخواست‌ها قرار می‌دهد و هیچ تابعی پارامتر کلید ندارد.
-- کلید نامعتبر یا تنظیم‌نشده با `success = False` و `code = 403` برمی‌گردد (بخش ۹).
+- کلید نامعتبر یا تنظیم‌نشده با `R_Success = False` و `R_Code = 403` برمی‌گردد (بخش ۹).
 - محدودیت IP هر کلید از همان پنل قابل تنظیم است.
 - کلید را فقط سمت سرور نگه‌داری کنید.
 
@@ -109,7 +109,7 @@ result = message_send_otp("482913", "09120000000", timeout=10)
 
 <div dir="rtl">
 
-با پایان این زمان، خروجی همان dict استاندارد با `success = False` و متن خطا در `message` است و هیچ استثنایی پرتاب نمی‌شود.
+با پایان این زمان، خروجی همان ساختار با `R_Success = False` و متن خطا در `R_Message` است و هیچ استثنایی پرتاب نمی‌شود.
 
 ### اعتبارسنجی SSL
 
@@ -131,16 +131,18 @@ pip install --upgrade certifi
 
 ## ۴. قرارداد خروجی
 
-همه‌ی توابع سرویس همیشه یک `dict` با همین چهار کلید برمی‌گردانند:
+خروجی هر تابع همان پاسخ وب‌سرویس زرین کال است، با همان ساختار و همان نام فیلدها در OpenAPI. چهار فیلد وضعیت در همه‌ی سرویس‌ها وجود دارد:
 
-| کلید | نوع | توضیح |
+| فیلد | نوع | توضیح |
 |---|---|---|
-| `success` | `bool` | فقط در صورت موفق بودن درخواست `True` است |
-| `code` | `int` | کد نتیجه‌ی سرویس |
-| `message` | `str` یا `None` | پیام سرویس؛ در حالت خطا همیشه مقدار دارد |
-| `data` | `dict` یا `None` | فیلدهای نتیجه‌ی سرویس؛ در حالت خطا و در سرویس‌های بدون نتیجه `None` است |
+| `R_Success` | `bool` | فقط در صورت موفق بودن درخواست `True` است |
+| `R_Code` | `int` | کد نتیجه‌ی سرویس |
+| `R_Error` | `str` یا `None` | عنوان خطای سرویس |
+| `R_Message` | `str` یا `None` | پیام سرویس یا دلیل خطا |
 
-> همیشه اول `success` را بررسی کنید، سپس در صورت `None` نبودن `data`، مقدار آن را بخوانید.
+فیلدهای نتیجه‌ی هر سرویس، مثل `MsgID` یا `Pulse`، کنار همین چهار فیلد می‌آیند.
+
+> **همیشه اول `R_Success` را بررسی کنید، سپس فیلدهای نتیجه را بخوانید.**
 
 الگوی استاندارد مدیریت خطا:
 
@@ -151,15 +153,15 @@ from zarincall import user_get_pulse
 
 result = user_get_pulse()
 
-if not result["success"]:
-    print(f"خطا: {result['message']} (code: {result['code']})")
-elif result["data"] is not None:
-    print("مانده‌ی اعتبار:", result["data"]["Pulse"])
+if not result["R_Success"]:
+    print(f"خطا: {result['R_Message'] or result['R_Error']} (code: {result['R_Code']})")
+else:
+    print("مانده‌ی اعتبار:", result["Pulse"])
 ```
 
 <div dir="rtl">
 
-هیچ تابع سرویسی استثنا پرتاب نمی‌کند و به `try/except` نیاز ندارید. در خطای شبکه، پاسخ غیر ۲۰۰ و پاسخ غیرقابل تبدیل نیز همین dict برمی‌گردد؛ اگر استثنایی رخ داده باشد، متن آن در `message` است.
+هیچ تابع سرویسی استثنا پرتاب نمی‌کند و به `try/except` نیاز ندارید. اگر پاسخی از سرور نرسد یا قابل خواندن نباشد، همین چهار فیلد با `R_Success = False`، `R_Code = 0` و متن خطا در `R_Message` برمی‌گردند.
 
 ## ۵. فهرست کامل وب‌سرویس‌ها
 
@@ -211,20 +213,26 @@ result = connection_new(
     business_id="a3d67f28-94b1-4c5e-8f70-16e2b5c9d84a", user_id="5b9e3d17-0c84-4f2a-b6d1-7e4a92c8f035",
     mobile="09120000000", description="اتصال نرم‌افزار فروش",
 )
-if result["success"]:
-    print(result["data"]["Token"])
+if result["R_Success"]:
+    print(result["Token"])
 else:
-    print(result["message"])
+    print(result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```python
-{"Token": "c92b7e04-6a1d-4835-b3f9-58d0e7a4162c"}
+{
+    "R_Success": True,
+    "R_Code": 200,
+    "R_Error": None,
+    "R_Message": None,
+    "Token": "c92b7e04-6a1d-4835-b3f9-58d0e7a4162c",
+}
 ```
 
 <div dir="rtl">
@@ -249,20 +257,26 @@ result = connection_confirm(
     token="c92b7e04-6a1d-4835-b3f9-58d0e7a4162c",
     verify_code="730416",
 )
-if result["success"]:
-    print(result["data"]["ID"])
+if result["R_Success"]:
+    print(result["ID"])
 else:
-    print(result["message"])
+    print(result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```python
-{"ID": "e1840c6b-2f9d-4a73-95be-c07d3f61a852"}
+{
+    "R_Success": True,
+    "R_Code": 200,
+    "R_Error": None,
+    "R_Message": None,
+    "ID": "e1840c6b-2f9d-4a73-95be-c07d3f61a852",
+}
 ```
 
 <div dir="rtl">
@@ -281,15 +295,30 @@ else:
 from zarincall import connection_is_valid
 
 result = connection_is_valid("e1840c6b-2f9d-4a73-95be-c07d3f61a852")
-if result["success"]:
+if result["R_Success"]:
     print("نشست معتبر است.")
 else:
-    print(result["message"])
+    print(result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
 
-این سرویس فیلد نتیجه ندارد و `data` برابر `None` است؛ نتیجه را از `success` بخوانید.
+نمونه‌ی خروجی:
+
+</div>
+
+```python
+{
+    "R_Success": True,
+    "R_Code": 200,
+    "R_Error": None,
+    "R_Message": None,
+}
+```
+
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد؛ نتیجه را از `R_Success` بخوانید.
 
 ### پایان نشست — Connection/Terminate
 
@@ -309,15 +338,30 @@ result = connection_terminate(
     user_id="5b9e3d17-0c84-4f2a-b6d1-7e4a92c8f035",
     id="e1840c6b-2f9d-4a73-95be-c07d3f61a852",
 )
-if result["success"]:
+if result["R_Success"]:
     print("نشست پایان یافت.")
 else:
-    print(result["message"])
+    print(result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
 
-این سرویس فیلد نتیجه ندارد و `data` برابر `None` است؛ نتیجه را از `success` بخوانید.
+نمونه‌ی خروجی:
+
+</div>
+
+```python
+{
+    "R_Success": True,
+    "R_Code": 200,
+    "R_Error": None,
+    "R_Message": None,
+}
+```
+
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد؛ نتیجه را از `R_Success` بخوانید.
 
 ### بررسی اتصال — Connection/Check
 
@@ -332,15 +376,15 @@ from zarincall import connection_check
 
 result = connection_check()
 
-if result["success"]:
-    print(result["data"])
+if result["R_Success"]:
+    print(result["R_Message"])
 else:
-    print(result["message"])
+    print(result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data` یک متن است که با `ok` شروع می‌شود: `ok-639337525814345107`
+پاسخ سرور فقط یک متن است که با `ok` شروع می‌شود و SDK آن را در `R_Message` می‌گذارد؛ مثل `ok-639337525814345107`.
 
 > **نکته:** این سرویس به کلید نیاز ندارد، پس درستی کلید را نشان نمی‌دهد.
 
@@ -360,21 +404,25 @@ from zarincall import message_send_get
 
 result = message_send_get("6F2C9A14-73B8-4D05-9E61-C8A7150B3D92", "09120000000")
 
-if result["success"]:
-    print(result["data"]["MsgID"])
+if result["R_Success"]:
+    print(result["MsgID"])
 else:
-    print(result["message"])
+    print(result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
-```json
+```python
 {
-  "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
+    "R_Success": True,
+    "R_Code": 200,
+    "R_Error": None,
+    "R_Message": None,
+    "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C",
 }
 ```
 
@@ -400,20 +448,26 @@ result = message_send(
     voice_id="8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13",
     numbers=["09120000000"],
 )
-if result["success"]:
-    print(result["data"]["MsgID"])
+if result["R_Success"]:
+    print(result["MsgID"])
 else:
-    print(result["message"])
+    print(result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```python
-{"MsgID": "F47A2C90-51BE-4D68-9E07-3A8C6B1D5E24"}
+{
+    "R_Success": True,
+    "R_Code": 200,
+    "R_Error": None,
+    "R_Message": None,
+    "MsgID": "F47A2C90-51BE-4D68-9E07-3A8C6B1D5E24",
+}
 ```
 
 <div dir="rtl">
@@ -438,21 +492,25 @@ from zarincall import message_send_ivc_get
 
 result = message_send_ivc_get("6F2C9A14-73B8-4D05-9E61-C8A7150B3D92", "09120000000", 2)
 
-if result["success"]:
-    print(result["data"]["MsgID"])
+if result["R_Success"]:
+    print(result["MsgID"])
 else:
-    print(result["message"])
+    print(result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
-```json
+```python
 {
-  "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
+    "R_Success": True,
+    "R_Code": 200,
+    "R_Error": None,
+    "R_Message": None,
+    "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C",
 }
 ```
 
@@ -480,20 +538,26 @@ result = message_send_ivc(
     voice_id="8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13", numbers=["09120000000"],
     digit=5, sms="درخواست شما ثبت شد.",
 )
-if result["success"]:
-    print(result["data"]["MsgID"])
+if result["R_Success"]:
+    print(result["MsgID"])
 else:
-    print(result["message"])
+    print(result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```python
-{"MsgID": "F47A2C90-51BE-4D68-9E07-3A8C6B1D5E24"}
+{
+    "R_Success": True,
+    "R_Code": 200,
+    "R_Error": None,
+    "R_Message": None,
+    "MsgID": "F47A2C90-51BE-4D68-9E07-3A8C6B1D5E24",
+}
 ```
 
 <div dir="rtl">
@@ -522,20 +586,26 @@ from zarincall import message_send_smart, smart_item
 
 item = smart_item("نوبت شما فردا ساعت ده است.", "09120000000", gender=2, speech_type=1, digit=5)
 result = message_send_smart([item])
-if result["success"]:
-    print(result["data"]["MsgIDs"])
+if result["R_Success"]:
+    print(result["MsgIDs"])
 else:
-    print(result["message"])
+    print(result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```python
-{"MsgIDs": ["F47A2C90-51BE-4D68-9E07-3A8C6B1D5E24"]}
+{
+    "R_Success": True,
+    "R_Code": 200,
+    "R_Error": None,
+    "R_Message": None,
+    "MsgIDs": ["F47A2C90-51BE-4D68-9E07-3A8C6B1D5E24"],
+}
 ```
 
 <div dir="rtl">
@@ -557,20 +627,26 @@ else:
 from zarincall import message_send_otp
 
 result = message_send_otp(code="482913", number="09120000000")
-if result["success"]:
-    print(result["data"]["MsgID"])
+if result["R_Success"]:
+    print(result["MsgID"])
 else:
-    print(result["message"])
+    print(result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```python
-{"MsgID": "F47A2C90-51BE-4D68-9E07-3A8C6B1D5E24"}
+{
+    "R_Success": True,
+    "R_Code": 200,
+    "R_Error": None,
+    "R_Message": None,
+    "MsgID": "F47A2C90-51BE-4D68-9E07-3A8C6B1D5E24",
+}
 ```
 
 <div dir="rtl">
@@ -596,20 +672,26 @@ result = message_send_otp2(
     voice_id="8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13", code="482913",
     number="09120000000",
 )
-if result["success"]:
-    print(result["data"]["MsgID"])
+if result["R_Success"]:
+    print(result["MsgID"])
 else:
-    print(result["message"])
+    print(result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```python
-{"MsgID": "F47A2C90-51BE-4D68-9E07-3A8C6B1D5E24"}
+{
+    "R_Success": True,
+    "R_Code": 200,
+    "R_Error": None,
+    "R_Message": None,
+    "MsgID": "F47A2C90-51BE-4D68-9E07-3A8C6B1D5E24",
+}
 ```
 
 <div dir="rtl">
@@ -630,15 +712,30 @@ else:
 from zarincall import message_delete
 
 result = message_delete("F47A2C90-51BE-4D68-9E07-3A8C6B1D5E24")
-if result["success"]:
+if result["R_Success"]:
     print("پیام حذف شد.")
 else:
-    print(result["message"])
+    print(result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
 
-این سرویس فیلد نتیجه ندارد و `data` برابر `None` است؛ نتیجه را از `success` بخوانید.
+نمونه‌ی خروجی:
+
+</div>
+
+```python
+{
+    "R_Success": True,
+    "R_Code": 200,
+    "R_Error": None,
+    "R_Message": None,
+}
+```
+
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد؛ نتیجه را از `R_Success` بخوانید.
 
 > این عملیات داده را حذف می‌کند؛ پیش از فراخوانی از درستی شناسه مطمئن شوید.
 
@@ -656,21 +753,25 @@ else:
 from zarincall import message_get
 
 result = message_get("F47A2C90-51BE-4D68-9E07-3A8C6B1D5E24")
-if result["success"]:
-    info = result["data"]["Data"]
+if result["R_Success"]:
+    info = result["Data"]
     print(info["SendStatus"], info["RecSuccess"], info["RecFailed"])
 else:
-    print(result["message"])
+    print(result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```python
 {
+    "R_Success": True,
+    "R_Code": 200,
+    "R_Error": None,
+    "R_Message": None,
     "Data": {
         "MsgID": "F47A2C90-51BE-4D68-9E07-3A8C6B1D5E24",
         "VoiceID": "8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13",
@@ -706,20 +807,26 @@ else:
 from zarincall import user_get_pulse
 
 result = user_get_pulse()
-if result["success"]:
-    print(result["data"]["Pulse"])
+if result["R_Success"]:
+    print(result["Pulse"])
 else:
-    print(result["message"])
+    print(result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```python
-{"Pulse": 25000}
+{
+    "R_Success": True,
+    "R_Code": 200,
+    "R_Error": None,
+    "R_Message": None,
+    "Pulse": 25000,
+}
 ```
 
 <div dir="rtl">
@@ -743,15 +850,30 @@ result = user_transfer_pulse(
     user_id="5b9e3d17-0c84-4f2a-b6d1-7e4a92c8f035", pulse_amount=5000,
     description="شارژ حساب کاربر",
 )
-if result["success"]:
+if result["R_Success"]:
     print("اعتبار منتقل شد.")
 else:
-    print(result["message"])
+    print(result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
 
-این سرویس فیلد نتیجه ندارد و `data` برابر `None` است؛ نتیجه را از `success` بخوانید.
+نمونه‌ی خروجی:
+
+</div>
+
+```python
+{
+    "R_Success": True,
+    "R_Code": 200,
+    "R_Error": None,
+    "R_Message": None,
+}
+```
+
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد؛ نتیجه را از `R_Success` بخوانید.
 
 > این سرویس اعتبار را از حساب شما منتقل می‌کند؛ پیش از فراخوانی، شناسه‌ی کاربر و مقدار پالس را بررسی کنید.
 
@@ -778,20 +900,26 @@ result = user_sign_up(
     mobile="09120000000", domain="zarincall.ir",
     first_name="نام کاربر", last_name="نام خانوادگی کاربر",
 )
-if result["success"]:
-    print(result["data"]["ID"])
+if result["R_Success"]:
+    print(result["ID"])
 else:
-    print(result["message"])
+    print(result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```python
-{"ID": "5b9e3d17-0c84-4f2a-b6d1-7e4a92c8f035"}
+{
+    "R_Success": True,
+    "R_Code": 200,
+    "R_Error": None,
+    "R_Message": None,
+    "ID": "5b9e3d17-0c84-4f2a-b6d1-7e4a92c8f035",
+}
 ```
 
 <div dir="rtl">
@@ -817,17 +945,23 @@ if not content:
     print("فایل صوتی پیدا نشد.")
 else:
     result = voice_upload_base64("welcome.wav", content)
-    print(result["data"]["VoiceID"] if result["success"] else result["message"])
+    print(result["VoiceID"] if result["R_Success"] else result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```python
-{"VoiceID": "8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13"}
+{
+    "R_Success": True,
+    "R_Code": 200,
+    "R_Error": None,
+    "R_Message": None,
+    "VoiceID": "8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13",
+}
 ```
 
 <div dir="rtl">
@@ -848,21 +982,25 @@ else:
 from zarincall import voice_get
 
 result = voice_get("8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13")
-if result["success"]:
-    info = result["data"]["Data"]
+if result["R_Success"]:
+    info = result["Data"]
     print(info["Title"], info["Duration"])
 else:
-    print(result["message"])
+    print(result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```python
 {
+    "R_Success": True,
+    "R_Code": 200,
+    "R_Error": None,
+    "R_Message": None,
     "Data": {
         "VoiceID": "8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13",
         "AddDate": "2026-01-10T09:30:00",
@@ -895,15 +1033,30 @@ else:
 from zarincall import voice_delete
 
 result = voice_delete("8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13")
-if result["success"]:
+if result["R_Success"]:
     print("فایل صوتی حذف شد.")
 else:
-    print(result["message"])
+    print(result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
 
-این سرویس فیلد نتیجه ندارد و `data` برابر `None` است؛ نتیجه را از `success` بخوانید.
+نمونه‌ی خروجی:
+
+</div>
+
+```python
+{
+    "R_Success": True,
+    "R_Code": 200,
+    "R_Error": None,
+    "R_Message": None,
+}
+```
+
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد؛ نتیجه را از `R_Success` بخوانید.
 
 > این عملیات داده را حذف می‌کند؛ پیش از فراخوانی از درستی شناسه مطمئن شوید.
 
@@ -926,21 +1079,25 @@ else:
 from zarincall import voice_list
 
 result = voice_list(page=1, page_size=20)
-if result["success"]:
-    for voice in result["data"]["DataList"]:
+if result["R_Success"]:
+    for voice in result["DataList"]:
         print(voice["VoiceID"], voice["Title"])
 else:
-    print(result["message"])
+    print(result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```python
 {
+    "R_Success": True,
+    "R_Code": 200,
+    "R_Error": None,
+    "R_Message": None,
     "DataList": [
         {
             "VoiceID": "8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13",
@@ -977,21 +1134,25 @@ import base64
 from zarincall import voice_download
 
 result = voice_download("8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13")
-if result["success"]:
+if result["R_Success"]:
     with open("welcome.wav", "wb") as file:
-        file.write(base64.b64decode(result["data"]["FileByteBase64"]))
+        file.write(base64.b64decode(result["FileByteBase64"]))
 else:
-    print(result["message"])
+    print(result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```python
 {
+    "R_Success": True,
+    "R_Code": 200,
+    "R_Error": None,
+    "R_Message": None,
     "FileName": "welcome.wav",
     "FileByteBase64": "UklGRiQAAABXQVZF...",
 }
@@ -1020,20 +1181,24 @@ result = voice_text_to_voice(
     title="پیام خوش‌آمد", gender=2, text="به خانواده‌ی مشتریان ما خوش آمدید.",
     save_days=7, speech_type=1,
 )
-if result["success"]:
-    print(result["data"]["VoiceID"])
+if result["R_Success"]:
+    print(result["VoiceID"])
 else:
-    print(result["message"])
+    print(result["R_Message"] or result["R_Error"])
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```python
 {
+    "R_Success": True,
+    "R_Code": 200,
+    "R_Error": None,
+    "R_Message": None,
     "VoiceID": "8C1F6A52-7D3E-4B90-A6C4-2E5B9D0F7A13",
     "VoiceBase64": None,
 }
@@ -1067,8 +1232,8 @@ def send_code(number):
         return "برای ارسال مجدد کمی صبر کنید."
     code = str(100000 + secrets.randbelow(900000))
     result = message_send_otp(code, number)
-    if not result["success"]:
-        return f"ارسال انجام نشد: {result['message']}"
+    if not result["R_Success"]:
+        return f"ارسال انجام نشد: {result['R_Message'] or result['R_Error']}"
     codes[number] = {"code": code, "resend_at": time.time() + 60, "expires_at": time.time() + 120}
     return "کد تایید ارسال شد."
 
@@ -1101,20 +1266,20 @@ def send_text(text, numbers):
     if not text.strip() or not numbers:
         return print("متن و شماره‌ی گیرندگان را وارد کنید.")
     voice = voice_text_to_voice("پیام خوش‌آمد", 2, text, save_days=7, speech_type=1)
-    if not voice["success"]:
-        return print("ساخت فایل صوتی انجام نشد:", voice["message"])
-    sent = message_send(voice["data"]["VoiceID"], numbers)
-    if not sent["success"]:
-        return print("ارسال انجام نشد:", sent["message"])
-    return sent["data"]["MsgID"]  # این شناسه را در پایگاه داده نگه دارید
+    if not voice["R_Success"]:
+        return print("ساخت فایل صوتی انجام نشد:", voice["R_Message"] or voice["R_Error"])
+    sent = message_send(voice["VoiceID"], numbers)
+    if not sent["R_Success"]:
+        return print("ارسال انجام نشد:", sent["R_Message"] or sent["R_Error"])
+    return sent["MsgID"]  # این شناسه را در پایگاه داده نگه دارید
 
 
 # در یک درخواست جداگانه و پس از ارسال
 def show_status(msg_id):
     result = message_get(msg_id)
-    if not result["success"]:
-        return print("دریافت وضعیت انجام نشد:", result["message"])
-    info = result["data"]["Data"]
+    if not result["R_Success"]:
+        return print("دریافت وضعیت انجام نشد:", result["R_Message"] or result["R_Error"])
+    info = result["Data"]
     print("موفق:", info["RecSuccess"], "ناموفق:", info["RecFailed"])
 ```
 
@@ -1136,14 +1301,14 @@ def send_group(voice_id, numbers):
     if not voice_id or not numbers:
         return "شناسه‌ی فایل صوتی و شماره‌ی گیرندگان را وارد کنید."
     balance = user_get_pulse()
-    if not balance["success"]:
-        return f"دریافت اعتبار انجام نشد: {balance['message']}"
-    if balance["data"]["Pulse"] < MIN_PULSE:
+    if not balance["R_Success"]:
+        return f"دریافت اعتبار انجام نشد: {balance['R_Message'] or balance['R_Error']}"
+    if balance["Pulse"] < MIN_PULSE:
         return "اعتبار حساب برای این ارسال کافی نیست."
     result = message_send(voice_id, numbers)
-    if not result["success"]:
-        return f"ارسال انجام نشد: {result['message']}"
-    return f"پیام ارسال شد. شناسه‌ی پیام: {result['data']['MsgID']}"
+    if not result["R_Success"]:
+        return f"ارسال انجام نشد: {result['R_Message'] or result['R_Error']}"
+    return f"پیام ارسال شد. شناسه‌ی پیام: {result['MsgID']}"
 ```
 
 <div dir="rtl">
@@ -1173,10 +1338,10 @@ from zarincall import user_get_pulse
 
 result = user_get_pulse()
 
-if result["success"]:
-    print("کلید معتبر است. مانده‌ی اعتبار:", result["data"]["Pulse"])
+if result["R_Success"]:
+    print("کلید معتبر است. مانده‌ی اعتبار:", result["Pulse"])
 else:
-    print(f"{result['message']} (code: {result['code']})")
+    print(f"{result['R_Message'] or result['R_Error']} (code: {result['R_Code']})")
 ```
 
 <div dir="rtl">
@@ -1185,13 +1350,13 @@ else:
 
 ## ۹. مدیریت خطا
 
-فقط `success` را بررسی کنید:
+فقط `R_Success` را بررسی کنید:
 
-- مقدار `success = True` یعنی پاسخ پردازش شده و قابل استفاده است و `data` نتیجه‌ی موردنظر را دارد.
-- هر حالت دیگر یعنی درخواست ناموفق بوده است؛ دلیل در `message` و معادل عددی آن در `code` است.
-- مقدار `code = 403` یعنی کلید نامعتبر است یا محدودیت IP آن اجازه‌ی دسترسی نمی‌دهد.
+- مقدار `R_Success = True` یعنی سرویس موفق بوده و فیلدهای نتیجه قابل استفاده‌اند.
+- هر چیزی غیر از آن یعنی ناموفق؛ دلیل در `R_Message` یا `R_Error` و کد آن در `R_Code` است.
+- مقدار `R_Code = 403` یعنی کلید نامعتبر است یا محدودیت IP آن اجازه‌ی دسترسی نمی‌دهد.
 
-کد HTTP در خروجی این SDK وجود ندارد و همه‌ی پاسخ‌ها، حتی ۴۰۳، با همان قالب چهارکلیدی برمی‌گردند.
+پاسخ سرور با هر کد HTTP، حتی ۴۰۳، با همین ساختار برمی‌گردد.
 
 خطاهای رایج:
 

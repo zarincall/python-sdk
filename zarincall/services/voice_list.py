@@ -40,7 +40,7 @@ def voice_list(
     :param page_size: تعداد در هر صفحه؛ پیش‌فرض 100
     :param search: کلیدواژه برای جستجو (اختیاری)
     :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
-    :return: فهرست فایل‌ها در result["data"]["DataList"]
+    :return: فهرست فایل‌ها در result["DataList"]
     """
     return request(URL, {
         "AddDateFrom": add_date_from,

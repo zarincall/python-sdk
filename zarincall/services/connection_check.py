@@ -17,6 +17,6 @@ def connection_check(timeout: Optional[int] = None) -> ApiResult:
     بررسی در دسترس بودن سرور زرین کال
 
     :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
-    :return: متن پاسخ سرور در result["data"]
+    :return: متن پاسخ سرور در result["R_Message"]
     """
     return request(URL, {}, timeout, method="GET")

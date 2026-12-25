@@ -17,7 +17,7 @@ def connection_is_valid(id: str, timeout: Optional[int] = None) -> ApiResult:
 
     :param id: شناسه‌ی نشست (UUID)
     :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
-    :return: نتیجه در result["success"]؛ این سرویس data ندارد
+    :return: نتیجه در result["R_Success"]
     """
     return request(URL, {
         "ID": id,

@@ -29,7 +29,7 @@ def message_send_ivc(
     :param digit: عدد تعاملی که مخاطب شماره‌گیری می‌کند
     :param sms: متن پیامک تعاملی
     :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
-    :return: شناسه‌ی پیام در result["data"]["MsgID"]
+    :return: شناسه‌ی پیام در result["MsgID"]
     """
     return request(URL, {
         "VoiceId": voice_id,
@@ -48,7 +48,7 @@ def message_send_ivc_get(voice_id: str, numbers: str, digit: int, sms: Optional[
     :param voice_id: شناسه‌ی فایل صوتی
     :param numbers: شماره‌ی گیرنده با صفر ابتدایی
     :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
-    :return: شناسه‌ی پیام در result["data"]["MsgID"]
+    :return: شناسه‌ی پیام در result["MsgID"]
     """
     return request(URL, {
         "apikey": config.TOKEN,

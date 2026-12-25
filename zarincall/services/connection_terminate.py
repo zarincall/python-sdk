@@ -18,7 +18,7 @@ def connection_terminate(user_id: str, id: str, timeout: Optional[int] = None) -
     :param user_id: شناسه‌ی کاربر (UUID)
     :param id: شناسه‌ی نشست (UUID)
     :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
-    :return: نتیجه در result["success"]؛ این سرویس data ندارد
+    :return: نتیجه در result["R_Success"]
     """
     return request(URL, {
         "UserID": user_id,

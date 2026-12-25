@@ -32,7 +32,7 @@ def user_sign_up(
     :param company: نام شرکت یا کسب‌وکار (اختیاری)
     :param email: آدرس ایمیل (اختیاری)
     :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
-    :return: شناسه‌ی کاربر در result["data"]["ID"]
+    :return: شناسه‌ی کاربر در result["ID"]
     """
     return request(URL, {
         "Mobile": mobile,

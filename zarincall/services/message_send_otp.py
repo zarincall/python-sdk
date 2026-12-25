@@ -19,7 +19,7 @@ def message_send_otp(code: str, number: str, timeout: Optional[int] = None) -> A
     :param code: کد تاییدی که برای گیرنده خوانده می‌شود
     :param number: شماره‌ی موبایل یا تلفن ثابت گیرنده با صفر ابتدایی
     :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
-    :return: شناسه‌ی پیام در result["data"]["MsgID"]
+    :return: شناسه‌ی پیام در result["MsgID"]
     """
     return request(URL, {
         "Code": code,

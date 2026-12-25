@@ -19,7 +19,7 @@ def voice_delete(voice_id: str, timeout: Optional[int] = None) -> ApiResult:
 
     :param voice_id: شناسه‌ی فایل صوتی
     :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
-    :return: نتیجه در result["success"]؛ این سرویس data ندارد
+    :return: نتیجه در result["R_Success"]
     """
     return request(URL, {
         "VoiceID": voice_id,

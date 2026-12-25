@@ -30,7 +30,7 @@ def message_get(msg_id: str, timeout: Optional[int] = None) -> ApiResult:
 
     :param msg_id: شناسه‌ی پیام
     :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
-    :return: اطلاعات پیام در result["data"]["Data"]
+    :return: اطلاعات پیام در result["Data"]
     """
     return request(URL, {
         "MsgID": msg_id,

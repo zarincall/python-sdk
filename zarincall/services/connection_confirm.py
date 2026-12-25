@@ -22,7 +22,7 @@ def connection_confirm(
     :param token: توکن موقت دریافت‌شده از connection_new
     :param verify_code: کد پیامک‌شده
     :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
-    :return: شناسه‌ی نشست در result["data"]["ID"]
+    :return: شناسه‌ی نشست در result["ID"]
     """
     return request(URL, {
         "Token": token,

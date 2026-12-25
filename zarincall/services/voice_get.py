@@ -27,7 +27,7 @@ def voice_get(voice_id: str, timeout: Optional[int] = None) -> ApiResult:
 
     :param voice_id: شناسه‌ی فایل صوتی
     :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
-    :return: مشخصات فایل در result["data"]["Data"]
+    :return: مشخصات فایل در result["Data"]
     """
     return request(URL, {
         "VoiceID": voice_id,

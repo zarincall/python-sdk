@@ -26,7 +26,7 @@ def connection_new(
     :param mobile: شماره‌ی موبایل کاربر با صفر ابتدایی
     :param description: شرح نشست
     :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
-    :return: توکن موقت در result["data"]["Token"]
+    :return: توکن موقت در result["Token"]
     """
     return request(URL, {
         "BusinessID": business_id,

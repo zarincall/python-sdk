@@ -19,7 +19,7 @@ def message_delete(msg_id: str, timeout: Optional[int] = None) -> ApiResult:
 
     :param msg_id: شناسه‌ی پیام
     :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
-    :return: نتیجه در result["success"]؛ این سرویس data ندارد
+    :return: نتیجه در result["R_Success"]
     """
     return request(URL, {
         "MsgID": msg_id,

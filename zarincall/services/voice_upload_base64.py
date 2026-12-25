@@ -39,7 +39,7 @@ def voice_upload_base64(
     :param file_name: نام فایل همراه با پسوند
     :param file_byte_base64: محتوای فایل به‌صورت Base64؛ با read_file_base64 ساخته می‌شود
     :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
-    :return: شناسه‌ی فایل صوتی در result["data"]["VoiceID"]
+    :return: شناسه‌ی فایل صوتی در result["VoiceID"]
     """
     return request(URL, {
         "FileName": file_name,

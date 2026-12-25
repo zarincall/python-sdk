@@ -20,23 +20,19 @@ if not config.SSL_VERIFY:
 
 ApiResult = Dict[str, Any]
 
-# پیام پیش‌فرض خطا وقتی سرویس پیامی نداده باشد
+# پیام پیش‌فرض خطا پیش از دریافت پاسخ سرور
 DEFAULT_MESSAGE = "درخواست ناموفق بود."
 
 # پیام کلیدی که قابل قرار گرفتن در هدر نیست؛ مقدار کلید در پیام نمی‌آید
 INVALID_TOKEN_MESSAGE = "کلید قالب درستی ندارد؛ آن را دوباره از پنل https://my.zarincall.ir کپی کنید."
 
-# چهار فیلد وضعیت پاسخ؛ بقیه‌ی فیلدها نتیجه‌ی سرویس هستند
-STATUS_FIELDS = ("R_Success", "R_Code", "R_Error", "R_Message")
-
-
 def error(message: str, code: int = 0) -> ApiResult:
-    """ساخت خروجی خطا با همان ساختار پاسخ موفق"""
+    """ساخت خروجی خطا با همان فیلدهای وضعیت OpenAPI"""
     return {
-        "success": False,
-        "code": code,
-        "message": message,
-        "data": None,
+        "R_Success": False,
+        "R_Code": code,
+        "R_Error": None,
+        "R_Message": message,
     }
 
 
@@ -53,7 +49,7 @@ def request(
     :param payload: ورودی سرویس؛ در POST بدنه‌ی JSON و در GET پارامترهای آدرس
     :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
     :param method: متد HTTP
-    :return: dict با کلیدهای success / code / message / data
+    :return: dict با کلیدهای R_Success / R_Code / R_Error / R_Message و فیلدهای نتیجه، با همان نام OpenAPI
     """
     # ۱) نمونه‌ی خروجی — قبل از try ساخته می‌شود و در هر شرایطی همین برگردانده می‌شود
     result = error(DEFAULT_MESSAGE)
@@ -79,40 +75,27 @@ def request(
             verify=config.SSL_VERIFY,
         )
 
-        # پاسخ سرور، با هر کد HTTP، به قالب استاندارد تبدیل می‌شود
-        # JSON نامعتبر یا خارج از قالب → استثنا → except
-        # تنها پاسخ متنی، Connection/Check است که با ok شروع می‌شود و فیلد R_Success ندارد
+        # پاسخ سرور، با هر کد HTTP، همان‌طور که رسیده برگردانده می‌شود
+        # JSON نامعتبر یا بدون R_Success → استثنا → except
+        # تنها پاسخ متنی، Connection/Check است که با ok شروع می‌شود؛ متن آن در R_Message می‌آید
         text = response.text.strip().strip('"')
         is_text = url.endswith("/Connection/Check") and text.startswith("ok")
-        envelope = {"R_Success": True} if is_text else response.json()
+        answer = (
+            {"R_Success": True, "R_Code": 0, "R_Error": None, "R_Message": text}
+            if is_text
+            else response.json()
+        )
 
-        if not isinstance(envelope, dict) or "R_Success" not in envelope:
+        if not isinstance(answer, dict) or not isinstance(answer.get("R_Success"), bool):
             raise ValueError("پاسخ سرور قالب استاندارد ندارد.")
 
-        success = envelope["R_Success"] is True
-        code = int(envelope.get("R_Code") or 0)
-
-        # اگر پیام خالی بود، متن خطای سرویس جای آن می‌نشیند
-        message = envelope.get("R_Message") or envelope.get("R_Error") or None
-
-        # کاربر هرگز نباید خطای بی‌پیام ببیند
-        if not success and message is None:
-            message = DEFAULT_MESSAGE
-
-        # هر فیلدی به‌جز چهار فیلد وضعیت، نتیجه‌ی سرویس است
-        output = {key: value for key, value in envelope.items() if key not in STATUS_FIELDS}
-        data = output if success and output else None
-
         # پر کردن result — آخرین دستور داخل try
-        result["success"] = success
-        result["code"] = code
-        result["message"] = message
-        result["data"] = text if is_text else data
+        result = answer
 
     except Exception as exc:
-        # ۳) هر خطایی (اتصال، Timeout، SSL، JSON نامعتبر) — فقط message پر می‌شود
+        # ۳) هر خطایی (اتصال، Timeout، SSL، JSON نامعتبر) — فقط R_Message پر می‌شود
         # متن خطای requests آدرس کامل را دارد؛ پارامترهای آن، از جمله کلید، حذف می‌شود
-        result["message"] = re.sub(r"\?\S*", "", str(exc)) or type(exc).__name__
+        result["R_Message"] = re.sub(r"\?\S*", "", str(exc)) or type(exc).__name__
 
     # ۴) تنها نقطه‌ی بازگشت
     return result

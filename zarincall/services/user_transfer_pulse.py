@@ -26,7 +26,7 @@ def user_transfer_pulse(
     :param pulse_amount: مقدار پالس برای انتقال
     :param description: شرح انتقال
     :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
-    :return: نتیجه در result["success"]؛ این سرویس data ندارد
+    :return: نتیجه در result["R_Success"]
     """
     return request(URL, {
         "UserID": user_id,

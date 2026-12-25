@@ -16,6 +16,6 @@ def user_get_pulse(timeout: Optional[int] = None) -> ApiResult:
     مانده‌ی اعتبار حساب بر حسب پالس
 
     :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
-    :return: مانده‌ی اعتبار در result["data"]["Pulse"]
+    :return: مانده‌ی اعتبار در result["Pulse"]
     """
     return request(URL, {}, timeout=timeout)

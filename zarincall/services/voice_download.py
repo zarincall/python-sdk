@@ -17,8 +17,8 @@ def voice_download(voice_id: str, timeout: Optional[int] = None) -> ApiResult:
 
     :param voice_id: شناسه‌ی فایل صوتی
     :param timeout: مقدار Timeout به ثانیه؛ None یعنی مقدار سراسری
-    :return: نام فایل در result["data"]["FileName"] و محتوای Base64 در
-        result["data"]["FileByteBase64"]
+    :return: نام فایل در result["FileName"] و محتوای Base64 در
+        result["FileByteBase64"]
     """
     return request(URL, {
         "VoiceId": voice_id,
